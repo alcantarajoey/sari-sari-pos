@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sari-Sari Store POS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#16A97A;--green-dark:#0E7A58;--green-light:#E6F7F1;--green-mid:#B2E8D5;
+  --amber:#E08B1A;--amber-bg:#FEF3E0;--amber-txt:#7A4A00;
+  --red:#DC4343;--red-bg:#FDEAEA;--red-txt:#7A1A1A;
+  --bg:#F0F4F8;--surface:#FFFFFF;--surface2:#F7F9FB;--surface3:#EEF2F6;
+  --border:#DDE3EA;--border2:#C8D2DC;
+  --txt:#1A2332;--txt2:#4A5568;--txt3:#8A9BB0;
+  --radius:10px;--radius-sm:7px;--radius-lg:14px;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 4px 12px rgba(0,0,0,.06);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.06);
+}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:16px;font-size:14px;color:var(--txt)}
+
+/* ── App shell ── */
+.app{display:flex;flex-direction:column;border-radius:var(--radius-lg);overflow:hidden;background:var(--surface);width:100%;max-width:980px;box-shadow:var(--shadow);border:1px solid var(--border)}
+
+/* ── Topnav ── */
+.topnav{display:flex;gap:6px;padding:12px 14px;border-bottom:1px solid var(--border);align-items:center;flex-wrap:wrap;background:var(--surface);position:sticky;top:0;z-index:10}
+.store-badge{display:flex;align-items:center;gap:7px;cursor:pointer;padding:6px 10px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface2);transition:all .15s;margin-right:4px;flex-shrink:0}
+.store-badge:hover{border-color:var(--green);background:var(--green-light)}
+.store-badge .store-icon{width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,var(--green),var(--green-dark));display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px}
+.store-badge .store-info{display:flex;flex-direction:column}
+.store-badge .store-name{font-size:13px;font-weight:700;color:var(--txt);line-height:1}
+.store-badge .store-sub{font-size:10px;color:var(--txt3);margin-top:1px}
+.nav-btn{padding:7px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;font-weight:500;cursor:pointer;background:var(--surface2);color:var(--txt2);transition:all .15s;display:flex;align-items:center;gap:5px}
+.nav-btn i{font-size:14px}
+.nav-btn.active{background:var(--green);color:#fff;border-color:var(--green);box-shadow:0 2px 8px rgba(22,169,122,.3)}
+.nav-btn:hover:not(.active){border-color:var(--green);color:var(--green);background:var(--green-light)}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:6px}
+.lang-btn{padding:5px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;font-weight:600;cursor:pointer;background:var(--surface2);color:var(--txt2);transition:all .15s;letter-spacing:.3px}
+.lang-btn:hover{border-color:var(--green);color:var(--green)}
+.export-btn{padding:7px 13px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;cursor:pointer;background:var(--surface2);color:var(--txt2);transition:all .15s;display:flex;align-items:center;gap:5px}
+.export-btn:hover{border-color:var(--green);color:var(--green)}
+
+/* ── Views ── */
+.view{padding:0}
+
+/* ── POS grid ── */
+.pos-grid{display:grid;grid-template-columns:1fr 330px;height:calc(100vh - 130px);min-height:520px;max-height:700px}
+.left{display:flex;flex-direction:column;border-right:1px solid var(--border);overflow:hidden}
+.sbar{display:flex;gap:8px;padding:12px 12px 0;align-items:center}
+.sbar input{flex:1;padding:9px 12px 9px 36px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;background:var(--surface2);color:var(--txt);transition:border-color .15s;font-family:inherit}
+.sbar input:focus{outline:none;border-color:var(--green);background:#fff}
+.sbar-icon{position:absolute;left:24px;margin-top:9px;color:var(--txt3);font-size:15px;pointer-events:none}
+.sbar-wrap{position:relative;flex:1}
+.cats{display:flex;gap:6px;padding:10px 12px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+.cbt{padding:5px 13px;border:1px solid var(--border);border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;background:var(--surface2);color:var(--txt2);transition:all .15s;white-space:nowrap}
+.cbt.active{background:var(--green);color:#fff;border-color:var(--green)}
+.cbt:hover:not(.active){border-color:var(--green);color:var(--green)}
+.pgrid{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;padding:12px;overflow-y:auto;align-content:start}
+.pgrid::-webkit-scrollbar{width:4px}.pgrid::-webkit-scrollbar-track{background:transparent}.pgrid::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+
+/* ── Product card ── */
+.pc{border:1px solid var(--border);border-radius:var(--radius);padding:10px 10px 10px;cursor:pointer;text-align:center;background:var(--surface);position:relative;transition:all .15s;user-select:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:90px}
+.pc:hover{border-color:var(--green);box-shadow:0 2px 10px rgba(22,169,122,.12);transform:translateY(-1px)}
+.pc.low{border-color:var(--amber)}
+.pc.out{opacity:.55;cursor:not-allowed;background:var(--surface2)}
+.pc.out:hover{transform:none;box-shadow:none;border-color:var(--border)}
+.pc-img{width:56px;height:56px;border-radius:10px;object-fit:cover;margin:0 auto 7px;display:block}
+.pc-name{font-size:12px;color:var(--txt);font-weight:600;line-height:1.3;margin-bottom:3px}
+.pc-price{font-size:13px;color:var(--green);font-weight:700}
+.pc-stock{font-size:11px;color:var(--txt3);margin-top:2px}
+.stock-badge{position:absolute;top:5px;right:5px;font-size:9px;font-weight:700;padding:2px 6px;border-radius:20px;letter-spacing:.3px}
+.low-badge{background:var(--amber-bg);color:var(--amber-txt)}
+.out-badge{background:var(--red-bg);color:var(--red-txt)}
+
+/* ── Cart (right panel) ── */
+.right{display:flex;flex-direction:column;background:var(--surface)}
+.rh{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.rh-title{font-size:14px;font-weight:700;color:var(--txt)}
+.rh-count{font-size:12px;color:var(--txt3);background:var(--surface3);border-radius:20px;padding:2px 9px;font-weight:500}
+.clist{flex:1;overflow-y:auto;padding:8px 14px}
+.clist::-webkit-scrollbar{width:3px}.clist::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.cempty{text-align:center;padding:40px 0;color:var(--txt3);font-size:13px}
+.cempty-icon{font-size:34px;margin-bottom:8px;color:var(--border2);display:block}
+.ci{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)}
+.ci:last-child{border-bottom:none}
+.ci-dot{width:32px;height:32px;border-radius:8px;background:var(--green-light);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--green-dark);flex-shrink:0}
+.ci-inf{flex:1;min-width:0}
+.ci-nm{font-size:13px;font-weight:600;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci-pr{font-size:11px;color:var(--txt3)}
+.qrow{display:flex;align-items:center;gap:5px}
+.qb{width:24px;height:24px;border:1px solid var(--border);border-radius:6px;background:var(--surface2);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;color:var(--txt2);transition:all .15s;font-weight:600}
+.qb:hover{border-color:var(--green);color:var(--green);background:var(--green-light)}
+.qrow span{font-size:13px;font-weight:600;min-width:18px;text-align:center;color:var(--txt)}
+.ci-tot{font-size:13px;font-weight:700;color:var(--txt);min-width:44px;text-align:right}
+.ci-del{color:var(--txt3);cursor:pointer;font-size:15px;padding:3px;border-radius:5px;transition:color .15s}
+.ci-del:hover{color:var(--red)}
+.sum{padding:12px 14px;border-top:1px solid var(--border);background:var(--surface)}
+.sum-row{display:flex;justify-content:space-between;font-size:13px;color:var(--txt2);margin-bottom:5px}
+.sum-tot{display:flex;justify-content:space-between;font-size:16px;font-weight:700;color:var(--txt);margin:8px 0 10px;padding:8px 10px;background:var(--surface2);border-radius:var(--radius-sm)}
+.tender{display:flex;gap:8px;margin-bottom:6px;align-items:center}
+.tender label{font-size:12px;color:var(--txt2);font-weight:500;min-width:38px}
+.tender input{flex:1;padding:7px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:14px;font-weight:500;background:var(--surface2);color:var(--txt);font-family:inherit;transition:border-color .15s}
+.tender input:focus{outline:none;border-color:var(--green);background:#fff}
+.qcash{display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap}
+.qcb{padding:4px 10px;border:1px solid var(--border);border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;background:var(--surface2);color:var(--txt2);transition:all .15s}
+.qcb:hover{border-color:var(--green);color:var(--green);background:var(--green-light)}
+.chg{display:flex;justify-content:space-between;font-size:13px;margin-bottom:10px;padding:6px 10px;background:var(--green-light);border-radius:var(--radius-sm)}
+.paybtn{width:100%;padding:11px;background:linear-gradient(135deg,var(--green),var(--green-dark));color:#fff;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:700;cursor:pointer;letter-spacing:.2px;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:6px}
+.paybtn:hover{background:linear-gradient(135deg,var(--green-dark),#0A5C43);box-shadow:0 4px 12px rgba(22,169,122,.35)}
+.paybtn:disabled{background:var(--surface3);color:var(--txt3);cursor:not-allowed;box-shadow:none}
+.clrbtn{width:100%;padding:7px;background:none;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;color:var(--txt3);cursor:pointer;margin-top:6px;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:5px}
+.clrbtn:hover{border-color:var(--red);color:var(--red)}
+
+/* ── Mgmt views ── */
+.mgmt-view{padding:16px}
+.mgmt-hdr{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.mgmt-hdr h3{font-size:16px;font-weight:700;color:var(--txt)}
+.add-btn{padding:7px 14px;background:var(--green);color:#fff;border:none;border-radius:var(--radius-sm);font-size:13px;font-weight:600;cursor:pointer;margin-left:auto;display:flex;align-items:center;gap:5px;transition:all .15s}
+.add-btn:hover{background:var(--green-dark);box-shadow:0 2px 8px rgba(22,169,122,.3)}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+.tbl th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);color:var(--txt3);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px;background:var(--surface2)}
+.tbl td{padding:9px 10px;border-bottom:1px solid var(--border);color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tbody tr:hover td{background:var(--green-light)}
+.tbl-acts{display:flex;gap:5px}
+.ea{background:none;border:1px solid var(--border);cursor:pointer;font-size:13px;color:var(--txt3);padding:5px 7px;border-radius:6px;transition:all .15s}
+.ea:hover{border-color:var(--green);color:var(--green);background:var(--green-light)}
+.ea.del:hover{border-color:var(--red);color:var(--red);background:var(--red-bg)}
+.stock-low{color:var(--amber-txt);background:var(--amber-bg);padding:3px 8px;border-radius:20px;font-size:11px;font-weight:600}
+.stock-out{color:var(--red-txt);background:var(--red-bg);padding:3px 8px;border-radius:20px;font-size:11px;font-weight:600}
+.stock-ok{color:#0A5C43;background:var(--green-light);padding:3px 8px;border-radius:20px;font-size:11px;font-weight:600}
+
+/* ── Sales view ── */
+.sales-view{padding:16px}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.stat-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;transition:box-shadow .15s}
+.stat-card:hover{box-shadow:var(--shadow-sm)}
+.stat-card .lbl{font-size:11px;font-weight:600;color:var(--txt3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.stat-card .val{font-size:22px;font-weight:700;color:var(--txt)}
+.stat-card.green .val{color:var(--green)}
+
+/* ── Modals ── */
+.overlay{display:none;position:fixed;inset:0;align-items:center;justify-content:center;padding:20px;background:rgba(15,25,40,.5);z-index:100;backdrop-filter:blur(2px)}
+.overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:var(--radius-lg);padding:22px;width:100%;max-width:320px;box-shadow:0 8px 40px rgba(0,0,0,.18);border:1px solid var(--border)}
+.modal h3{font-size:15px;font-weight:700;margin-bottom:16px;color:var(--txt)}
+.frow{margin-bottom:12px}
+.frow label{font-size:12px;color:var(--txt2);font-weight:600;display:block;margin-bottom:4px}
+.frow input,.frow select,.frow textarea{width:100%;padding:8px 11px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;background:var(--surface2);color:var(--txt);font-family:inherit;transition:border-color .15s}
+.frow input:focus,.frow select:focus{outline:none;border-color:var(--green);background:#fff}
+.mbtns{display:flex;gap:8px;margin-top:14px}
+.mbtns button{flex:1;padding:9px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}
+.mbcancel{background:var(--surface2);border:1px solid var(--border);color:var(--txt2)}
+.mbcancel:hover{border-color:var(--border2);color:var(--txt)}
+.mbsave{background:var(--green);color:#fff;border:none}
+.mbsave:hover{background:var(--green-dark)}
+.mbdanger{background:var(--red);color:#fff;border:none}
+.mbdanger:hover{background:#B83030}
+
+/* ── Welcome modal ── */
+.welcome-modal .modal{max-width:360px;text-align:center;padding:30px 28px}
+.welcome-icon{width:60px;height:60px;border-radius:16px;background:linear-gradient(135deg,var(--green),var(--green-dark));display:flex;align-items:center;justify-content:center;margin:0 auto 14px;color:#fff;font-size:28px;box-shadow:0 4px 16px rgba(22,169,122,.4)}
+.welcome-modal h2{font-size:20px;font-weight:700;color:var(--txt);margin-bottom:6px}
+.welcome-modal p{font-size:13px;color:var(--txt2);margin-bottom:20px;line-height:1.6}
+.btn-primary{width:100%;padding:11px;background:linear-gradient(135deg,var(--green),var(--green-dark));color:#fff;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .15s}
+.btn-primary:hover{box-shadow:0 4px 12px rgba(22,169,122,.4)}
+.btn-sec{padding:9px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;font-weight:600;cursor:pointer;color:var(--txt2);flex:1;transition:all .15s}
+.btn-sec:hover{border-color:var(--border2)}
+.mrow{display:flex;gap:8px;margin-top:14px}
+
+/* ── Receipt ── */
+.rcpt-modal{display:none;position:fixed;inset:0;align-items:center;justify-content:center;padding:20px;background:rgba(15,25,40,.5);z-index:100;backdrop-filter:blur(2px)}
+.rcpt-modal.open{display:flex}
+.rcpt-box{background:var(--surface);border-radius:var(--radius-lg);padding:22px;width:280px;max-height:85vh;overflow-y:auto;box-shadow:0 8px 40px rgba(0,0,0,.18)}
+.rcpt-box h3{font-size:15px;text-align:center;font-weight:700;color:var(--txt)}
+.rcpt-sub{text-align:center;font-size:12px;color:var(--txt3);margin-bottom:12px;line-height:1.6}
+.rcpt-or{font-size:10px;color:var(--txt3);background:var(--surface2);border-radius:6px;padding:2px 8px;display:inline-block;margin-top:2px}
+.rcpt-items{border-top:2px dashed var(--border);border-bottom:2px dashed var(--border);padding:10px 0;margin:8px 0}
+.rcpt-item{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;color:var(--txt)}
+.rcpt-row{display:flex;justify-content:space-between;font-size:12px;color:var(--txt2);margin-bottom:3px;padding:0 2px}
+.rcpt-row.big{font-size:15px;font-weight:700;color:var(--txt);margin:6px 0;padding:6px 8px;background:var(--surface2);border-radius:6px}
+.rcpt-change{color:var(--green);font-weight:600}
+.rcpt-footer{text-align:center;font-size:11px;color:var(--txt3);margin-top:12px;line-height:1.6}
+.rcpt-close{width:100%;margin-top:14px;padding:10px;background:var(--green);color:#fff;border:none;border-radius:var(--radius-sm);cursor:pointer;font-size:13px;font-weight:700}
+
+/* ── Export ── */
+.export-menu{display:none;position:fixed;inset:0;align-items:center;justify-content:center;padding:20px;background:rgba(15,25,40,.5);z-index:100;backdrop-filter:blur(2px)}
+.export-menu.open{display:flex}
+.export-box{background:var(--surface);border-radius:var(--radius-lg);padding:22px;width:300px;box-shadow:0 8px 40px rgba(0,0,0,.18);border:1px solid var(--border)}
+.export-box h3{font-size:15px;font-weight:700;margin-bottom:4px;color:var(--txt)}
+.export-box p{font-size:13px;color:var(--txt2);margin-bottom:16px}
+.exp-opt{display:flex;gap:8px;margin-bottom:10px}
+.exp-opt button{flex:1;padding:12px 8px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;font-weight:600;cursor:pointer;background:var(--surface2);color:var(--txt);display:flex;flex-direction:column;align-items:center;gap:6px;transition:all .15s}
+.exp-opt button:hover{border-color:var(--green);color:var(--green);background:var(--green-light)}
+.exp-opt button i{font-size:24px}
+.exp-cancel{width:100%;padding:8px;background:none;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;color:var(--txt3);cursor:pointer;margin-top:2px;font-weight:500;transition:all .15s}
+.exp-cancel:hover{border-color:var(--border2);color:var(--txt2)}
+
+/* ── Toast ── */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--txt);color:#fff;padding:9px 20px;border-radius:30px;font-size:13px;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;z-index:200;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.toast.show{opacity:1}
+
+/* ── Image upload in modal ── */
+.img-upload-area{border:2px dashed var(--border);border-radius:var(--radius-sm);padding:12px;text-align:center;cursor:pointer;transition:all .15s;background:var(--surface2);position:relative}
+.img-upload-area:hover{border-color:var(--green);background:var(--green-light)}
+.img-upload-area input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.img-upload-area .img-hint{font-size:12px;color:var(--txt3);margin-top:4px}
+.img-preview-wrap{position:relative;display:inline-block;margin-top:8px}
+.img-preview-wrap img{width:70px;height:70px;object-fit:cover;border-radius:8px;border:1px solid var(--border);display:block}
+.img-remove-btn{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;background:var(--red);color:#fff;border:none;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1}
+.cam-btn{margin-top:6px;width:100%;padding:7px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;color:var(--txt2);background:var(--surface2);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;font-family:inherit;transition:all .15s}
+.cam-btn:hover{border-color:var(--green);color:var(--green);background:var(--green-light)}
+#cameraModal video{width:100%;border-radius:var(--radius-sm);background:#000}
+#cameraModal .cam-actions{display:flex;gap:8px;margin-top:10px}
+#cameraModal canvas{display:none}
+.empty-state{grid-column:1/-1;text-align:center;padding:32px 16px;color:var(--txt3)}
+.empty-state i{font-size:36px;display:block;margin-bottom:8px;color:var(--border2)}
+.empty-state p{font-size:13px}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- Top nav -->
+  <div class="topnav">
+    <div class="store-badge" onclick="openEditStoreName()" id="store-name-display">
+      <div class="store-icon"><i class="ti ti-building-store"></i></div>
+      <div class="store-info">
+        <span class="store-name" id="store-name-text">My Store</span>
+        <span class="store-sub" data-lang="en">Tap to rename</span>
+      </div>
+    </div>
+    <button class="nav-btn active" onclick="showView('pos')" id="tab-pos">
+      <i class="ti ti-shopping-cart"></i><span data-lang="en">POS</span>
+    </button>
+    <button class="nav-btn" onclick="showView('products')" id="tab-products">
+      <i class="ti ti-package"></i><span data-lang="en">Products</span>
+    </button>
+    <button class="nav-btn" onclick="showView('cats')" id="tab-cats">
+      <i class="ti ti-tag"></i><span data-lang="en">Categories</span>
+    </button>
+    <button class="nav-btn" onclick="showView('sales')" id="tab-sales">
+      <i class="ti ti-chart-bar"></i><span data-lang="en">Sales</span>
+    </button>
+    <div class="nav-right">
+      <button class="lang-btn" id="langToggleBtn" onclick="toggleLang()">🇵🇭 Filipino</button>
+      <button class="export-btn" onclick="openExport()">
+        <i class="ti ti-file-export"></i><span data-lang="en">Export</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- POS view -->
+  <div id="view-pos" class="view">
+    <div class="pos-grid">
+      <div class="left">
+        <div class="sbar">
+          <div class="sbar-wrap">
+            <i class="ti ti-search sbar-icon"></i>
+            <input type="text" id="searchInput" data-placeholder-en="Search products..." data-placeholder-fil="Hanapin ang produkto..." placeholder="Search products...">
+          </div>
+        </div>
+        <div class="cats" id="catTabs"></div>
+        <div class="pgrid" id="productGrid"></div>
+      </div>
+      <div class="right">
+        <div class="rh">
+          <i class="ti ti-shopping-cart" style="font-size:16px;color:var(--green)"></i>
+          <span class="rh-title" data-lang="en">Order</span>
+          <span class="rh-count" id="itemCount">0</span>
+        </div>
+        <div class="clist" id="cartList">
+          <div class="cempty">
+            <i class="ti ti-basket cempty-icon"></i>
+            <p data-lang="en">Cart is empty</p>
+          </div>
+        </div>
+        <div class="sum">
+          <div class="sum-row"><span data-lang="en">Subtotal</span><span id="subtotal">₱0.00</span></div>
+          <div class="sum-tot">
+            <span data-lang="en">Total</span>
+            <span id="total">₱0.00</span>
+          </div>
+          <div class="tender">
+            <label data-lang="en">Cash</label>
+            <input type="number" id="cashInput" placeholder="₱0.00" oninput="updChg()" min="0">
+          </div>
+          <div class="qcash" id="quickCash"></div>
+          <div class="chg">
+            <span style="color:var(--txt2);font-size:13px;font-weight:500" data-lang="en">Change</span>
+            <span id="changeAmt" style="font-weight:700;color:var(--green)">₱0.00</span>
+          </div>
+          <button class="paybtn" id="payBtn" onclick="processPayment()" disabled>
+            <i class="ti ti-check"></i><span data-lang="en">Process Payment</span>
+          </button>
+          <button class="clrbtn" onclick="clearCart()">
+            <i class="ti ti-trash"></i><span data-lang="en">Clear cart</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Products view -->
+  <div id="view-products" class="view" style="display:none">
+    <div class="mgmt-view">
+      <div class="mgmt-hdr">
+        <h3><i class="ti ti-package" style="font-size:16px;margin-right:6px;vertical-align:-2px;color:var(--green)"></i><span data-lang="en">Products</span></h3>
+        <button class="add-btn" onclick="openProdModal()"><i class="ti ti-plus"></i><span data-lang="en">Add product</span></button>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="tbl" id="prodTable">
+          <thead><tr>
+            <th style="width:120px" data-lang="en">Name</th>
+            <th style="width:100px" data-lang="en">Category</th>
+            <th style="width:80px" data-lang="en">Price</th>
+            <th style="width:90px" data-lang="en">Stock</th>
+            <th style="width:80px" data-lang="en">Cost</th>
+            <th style="width:80px" data-lang="en">Actions</th>
+          </tr></thead>
+          <tbody id="prodTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Categories view -->
+  <div id="view-cats" class="view" style="display:none">
+    <div class="mgmt-view">
+      <div class="mgmt-hdr">
+        <h3><i class="ti ti-tag" style="font-size:16px;margin-right:6px;vertical-align:-2px;color:var(--green)"></i><span data-lang="en">Categories</span></h3>
+        <button class="add-btn" onclick="openCatModal()"><i class="ti ti-plus"></i><span data-lang="en">Add category</span></button>
+      </div>
+      <table class="tbl" id="catTable">
+        <thead><tr>
+          <th data-lang="en">Name</th>
+          <th style="width:100px" data-lang="en">Products</th>
+          <th style="width:90px" data-lang="en">Actions</th>
+        </tr></thead>
+        <tbody id="catTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Sales view -->
+  <div id="view-sales" class="view" style="display:none">
+    <div class="sales-view">
+      <div class="stats-grid" id="statsGrid"></div>
+      <table class="tbl" id="salesTable">
+        <thead><tr>
+          <th style="width:140px" data-lang="en">Product</th>
+          <th style="width:70px" data-lang="en">Sold</th>
+          <th style="width:90px" data-lang="en">Revenue</th>
+          <th style="width:80px" data-lang="en">Profit</th>
+          <th style="width:80px" data-lang="en">Cost</th>
+        </tr></thead>
+        <tbody id="salesTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Welcome Modal -->
+  <div class="overlay welcome-modal" id="welcomeModal">
+    <div class="modal">
+      <div class="welcome-icon"><i class="ti ti-building-store"></i></div>
+      <h2 data-lang="en">Welcome!</h2>
+      <p data-lang="en">Enter your store name to get started. You can always change it later.</p>
+      <div class="frow">
+        <label data-lang="en">Store Name</label>
+        <input type="text" id="welcomeStoreName" data-placeholder-en="e.g. Aling Nena's Store" data-placeholder-fil="Hal. Aling Nena's Store" placeholder="e.g. Aling Nena's Store" maxlength="60">
+      </div>
+      <button class="btn-primary" onclick="saveWelcomeStoreName()">
+        <span data-lang="en">Get Started</span> <i class="ti ti-arrow-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Edit Store Name Modal -->
+  <div class="overlay" id="editStoreNameModal">
+    <div class="modal">
+      <h3 data-lang="en">✏️ Rename Store</h3>
+      <div class="frow">
+        <label data-lang="en">Store Name</label>
+        <input type="text" id="editStoreNameInput" maxlength="60">
+      </div>
+      <div class="mrow">
+        <button class="btn-sec" onclick="closeModal('editStoreNameModal')" data-lang="en">Cancel</button>
+        <button class="btn-primary" style="flex:1" onclick="saveEditStoreName()"><span data-lang="en">Save</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product modal -->
+  <div class="overlay" id="prodModal">
+    <div class="modal">
+      <h3 id="prodModalTitle" data-lang="en">Add product</h3>
+      <input type="hidden" id="editProdId">
+      <div class="frow"><label data-lang="en">Name</label><input type="text" id="pName" placeholder="Nova"></div>
+      <div class="frow"><label data-lang="en">Category</label><select id="pCat"></select></div>
+      <div class="frow"><label data-lang="en">Selling price (₱)</label><input type="number" id="pPrice" placeholder="7" min="0" step="0.5"></div>
+      <div class="frow"><label data-lang="en">Cost price (₱)</label><input type="number" id="pCost" placeholder="5" min="0" step="0.5"></div>
+      <div class="frow"><label data-lang="en">Stock</label><input type="number" id="pStock" placeholder="20" min="0"></div>
+      <div class="frow"><label data-lang="en">Low stock alert at</label><input type="number" id="pLow" placeholder="10" min="1"></div>
+      <div class="frow">
+        <label data-lang="en">Product Image <span style="font-weight:400;color:var(--txt3)">(optional)</span></label>
+        <div class="img-upload-area" id="imgUploadArea" onclick="document.getElementById('pImageFile').click()">
+          <i class="ti ti-photo" style="font-size:20px;color:var(--txt3)"></i>
+          <div class="img-hint">Tap to upload from device</div>
+          <input type="file" id="pImageFile" accept="image/*" style="display:none" onchange="handleImageFile(this)">
+        </div>
+        <button class="cam-btn" onclick="openCamera()" type="button">
+          <i class="ti ti-camera"></i> Take Photo with Camera
+        </button>
+        <div id="imgPreviewWrap" style="display:none;text-align:center;margin-top:8px">
+          <div class="img-preview-wrap">
+            <img id="imgPreview" src="" alt="preview">
+            <button class="img-remove-btn" onclick="removeImage()" title="Remove image">×</button>
+          </div>
+        </div>
+      </div>
+      <div class="mbtns">
+        <button class="mbcancel" onclick="closeModal('prodModal')" data-lang="en">Cancel</button>
+        <button class="mbsave" onclick="saveProd()" data-lang="en">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete product modal -->
+  <div class="overlay" id="delProdModal">
+    <div class="modal">
+      <h3 data-lang="en">Delete product?</h3>
+      <p style="font-size:13px;color:var(--txt2);margin-bottom:14px" id="delProdMsg"></p>
+      <div class="mbtns">
+        <button class="mbcancel" onclick="closeModal('delProdModal')" data-lang="en">Cancel</button>
+        <button class="mbdanger" onclick="confirmDelProd()" data-lang="en">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category modal -->
+  <div class="overlay" id="catModal">
+    <div class="modal" style="max-width:280px">
+      <h3 id="catModalTitle" data-lang="en">Add category</h3>
+      <input type="hidden" id="editCatId">
+      <div class="frow"><label data-lang="en">Name</label><input type="text" id="cName" placeholder="Snacks"></div>
+      <div class="mbtns">
+        <button class="mbcancel" onclick="closeModal('catModal')" data-lang="en">Cancel</button>
+        <button class="mbsave" onclick="saveCat()" data-lang="en">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete category modal -->
+  <div class="overlay" id="delCatModal">
+    <div class="modal" style="max-width:280px">
+      <h3 data-lang="en">Delete category?</h3>
+      <p style="font-size:13px;color:var(--txt2);margin-bottom:14px" id="delCatMsg"></p>
+      <div class="mbtns">
+        <button class="mbcancel" onclick="closeModal('delCatModal')" data-lang="en">Cancel</button>
+        <button class="mbdanger" onclick="confirmDelCat()" data-lang="en">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Camera modal -->
+  <div class="overlay" id="cameraModal">
+    <div class="modal" style="max-width:340px">
+      <h3>📷 Take a Photo</h3>
+      <video id="camVideo" autoplay playsinline style="width:100%;border-radius:8px;background:#000;max-height:220px;object-fit:cover"></video>
+      <canvas id="camCanvas" style="display:none"></canvas>
+      <div class="cam-actions">
+        <button class="mbcancel" onclick="closeCamera()" style="flex:1">Cancel</button>
+        <button class="mbsave" onclick="capturePhoto()" style="flex:1;display:flex;align-items:center;justify-content:center;gap:5px"><i class="ti ti-camera"></i> Capture</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Receipt modal -->
+  <div class="rcpt-modal" id="rcptModal">
+    <div class="rcpt-box" id="rcptBox"></div>
+  </div>
+
+  <!-- Export modal -->
+  <div class="export-menu" id="exportMenu">
+    <div class="export-box">
+      <h3 data-lang="en">Export Sales Report</h3>
+      <p data-lang="en">Choose file format to download</p>
+      <div class="exp-opt">
+        <button onclick="exportExcel()"><i class="ti ti-table"></i>Excel (.xlsx)</button>
+        <button onclick="exportCSV()"><i class="ti ti-file-text"></i>CSV (.csv)</button>
+      </div>
+      <button class="exp-cancel" onclick="closeModal('exportMenu')" data-lang="en">Cancel</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div><!-- /app -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+// ────────────────────────────────────────────
+//  Language system
+// ────────────────────────────────────────────
+const LANG = {
+  en: {
+    // Nav
+    pos: "POS", products: "Products", categories: "Categories", sales: "Sales", export: "Export",
+    tapRename: "Tap to rename",
+    langBtn: "🇵🇭 Filipino",
+    // POS
+    searchPlaceholder: "Search products...",
+    order: "Order", cartEmpty: "Cart is empty",
+    subtotal: "Subtotal", total: "Total", cash: "Cash", change: "Change",
+    processPayment: "Process Payment", clearCart: "Clear cart",
+    outOfStock: "Out of stock!", lowStock: "LOW", outBadge: "OUT",
+    stockLabel: "stock:",
+    // Cart
+    each: "each",
+    // Checkout
+    insufficientCash: "Not enough cash!",
+    thankYou: "Thank you! 🙏",
+    paidSuccess: "Payment successful! Thank you 🙏",
+    rcptClose: "Done",
+    rcptFooter: "Thank you for your purchase! 🙏",
+    // Products mgmt
+    addProduct: "Add product", editProduct: "Edit product",
+    name: "Name", category: "Category", price: "Price", stock: "Stock",
+    cost: "Cost", actions: "Actions",
+    sellingPrice: "Selling price (₱)", costPrice: "Cost price (₱)",
+    lowStockAlert: "Low stock alert at",
+    cancel: "Cancel", save: "Save", delete: "Delete",
+    deleteProduct: "Delete product?",
+    deleteProductMsg: (n) => `Are you sure you want to delete "${n}"? This cannot be undone.`,
+    prodAdded: "Product added!", prodUpdated: "Product updated",
+    prodDeleted: "Product deleted",
+    fillFields: "Please fill in all fields!",
+    // Categories mgmt
+    addCategory: "Add category", editCategory: "Edit category",
+    deleteCategory: "Delete category?",
+    deleteCatMsg: (name, cnt) => cnt > 0
+      ? `"${name}" has ${cnt} product(s). They will also be deleted. Are you sure?`
+      : `Delete category "${name}"? This cannot be undone.`,
+    catAdded: "Category added!", catUpdated: "Category updated",
+    catDeleted: "Category deleted",
+    enterName: "Please enter a name!",
+    // Sales
+    transactions: "Transactions", totalRevenue: "Total Revenue", totalProfit: "Total Profit",
+    sold: "Sold", revenue: "Revenue", profit: "Profit",
+    // Export
+    exportTitle: "Export Sales Report", exportDesc: "Choose file format to download",
+    excelDownloaded: "Excel file downloaded!", csvDownloaded: "CSV file downloaded!",
+    // Store name
+    welcome: "Welcome!", welcomeDesc: "Enter your store name to get started. You can always change it later.",
+    storeNameLabel: "Store Name", storeNamePlaceholder: "e.g. Aling Nena's Store",
+    getStarted: "Get Started", renameStore: "✏️ Rename Store",
+    storeNameRequired: "Please enter a store name!",
+    storeUpdated: (n) => `Store renamed to "${n}"!`,
+    storeReady: (n) => `${n} — ready!`,
+    noProductFound: "No products found",
+  },
+  fil: {
+    pos: "POS", products: "Mga Produkto", categories: "Kategorya", sales: "Benta", export: "I-export",
+    tapRename: "Pindutin para palitan",
+    langBtn: "🇺🇸 English",
+    searchPlaceholder: "Hanapin ang produkto...",
+    order: "Order", cartEmpty: "Wala pang items",
+    subtotal: "Subtotal", total: "Kabuuan", cash: "Cash", change: "Sukli",
+    processPayment: "Bayad Na", clearCart: "I-clear",
+    outOfStock: "Ubos na ang stock!", lowStock: "MABABA", outBadge: "UBOS",
+    stockLabel: "stock:",
+    each: "bawat isa",
+    insufficientCash: "Hindi sapat ang cash!",
+    thankYou: "Salamat! 🙏",
+    paidSuccess: "Bayad na! Salamat 🙏",
+    rcptClose: "Tapos na",
+    rcptFooter: "Salamat sa iyong pagbili! 🙏",
+    addProduct: "Magdagdag ng produkto", editProduct: "I-edit ang produkto",
+    name: "Pangalan", category: "Kategorya", price: "Presyo", stock: "Stock",
+    cost: "Gastos", actions: "Aksyon",
+    sellingPrice: "Presyo ng benta (₱)", costPrice: "Presyo ng gastos (₱)",
+    lowStockAlert: "Alertong mababa sa",
+    cancel: "Kanselahin", save: "I-save", delete: "I-delete",
+    deleteProduct: "I-delete ang produkto?",
+    deleteProductMsg: (n) => `Sigurado ka bang ide-delete si "${n}"? Hindi na ito mababalik.`,
+    prodAdded: "Na-add ang produkto!", prodUpdated: "Na-update ang produkto",
+    prodDeleted: "Na-delete ang produkto",
+    fillFields: "Punan ang lahat ng fields!",
+    addCategory: "Magdagdag ng kategorya", editCategory: "I-edit ang kategorya",
+    deleteCategory: "I-delete ang kategorya?",
+    deleteCatMsg: (name, cnt) => cnt > 0
+      ? `May ${cnt} produkto sa "${name}". Ide-delete din ang mga ito. Sigurado ka?`
+      : `Ide-delete ang "${name}". Sigurado ka?`,
+    catAdded: "Na-add ang kategorya!", catUpdated: "Na-update ang kategorya",
+    catDeleted: "Na-delete ang kategorya",
+    enterName: "Ilagay ang pangalan!",
+    transactions: "Mga Transaksyon", totalRevenue: "Kabuuang Kita", totalProfit: "Kabuuang Tubo",
+    sold: "Nabenta", revenue: "Kita", profit: "Tubo",
+    exportTitle: "I-export ang Sales Report", exportDesc: "Piliin ang format ng file",
+    excelDownloaded: "Na-download ang Excel!", csvDownloaded: "Na-download ang CSV!",
+    welcome: "Maligayang pagdating!", welcomeDesc: "Ilagay ang pangalan ng inyong tindahan para magsimula.",
+    storeNameLabel: "Pangalan ng Tindahan", storeNamePlaceholder: "Hal. Aling Nena's Store",
+    getStarted: "Simulan", renameStore: "✏️ Palitan ang Pangalan",
+    storeNameRequired: "Ilagay ang pangalan ng tindahan!",
+    storeUpdated: (n) => `Na-palitan ang pangalan sa "${n}"!`,
+    storeReady: (n) => `${n} — handa na!`,
+    noProductFound: "Walang produkto",
+  }
+};
+
+let currentLang = localStorage.getItem("sari_lang") || "en";
+
+function T(key, ...args) {
+  const val = LANG[currentLang][key];
+  if (typeof val === "function") return val(...args);
+  return val ?? key;
+}
+
+function applyLang() {
+  // Update all data-lang elements
+  document.querySelectorAll("[data-lang]").forEach(el => {
+    const key = el.getAttribute("data-lang");
+    if (key === "en") {
+      // Find matching T key by text content mapping
+      // Elements use data-lang="en" as a marker; their text is set by JS
+    }
+  });
+  // Update lang button
+  document.getElementById("langToggleBtn").textContent = T("langBtn");
+  // Store sub label
+  document.querySelector(".store-badge .store-sub").textContent = T("tapRename");
+  // Search placeholder
+  const si = document.getElementById("searchInput");
+  si.placeholder = T("searchPlaceholder");
+  // Nav buttons text
+  document.querySelector("#tab-pos span").textContent = T("pos");
+  document.querySelector("#tab-products span").textContent = T("products");
+  document.querySelector("#tab-cats span").textContent = T("categories");
+  document.querySelector("#tab-sales span").textContent = T("sales");
+  document.querySelector(".export-btn span").textContent = T("export");
+  // POS panel
+  document.querySelector(".rh-title").textContent = T("order");
+  // Re-render everything
+  renderCart();
+  renderProducts();
+}
+
+function toggleLang() {
+  currentLang = currentLang === "en" ? "fil" : "en";
+  localStorage.setItem("sari_lang", currentLang);
+  applyLang();
+  toast(currentLang === "fil" ? "Filipino na ang wika!" : "Switched to English!");
+}
+
+// ────────────────────────────────────────────
+//  State
+// ────────────────────────────────────────────
+let categories = [];
+let products   = [];
+let cart       = [];
+let activeCat  = "All";
+let searchQ    = "";
+let pendingDelProd = null;
+let pendingDelCat  = null;
+let salesCache = null;
+let currentStoreName = "My Store";
+
+// ────────────────────────────────────────────
+//  API helpers
+// ────────────────────────────────────────────
+async function api(method, path, body) {
+  const opts = { method, headers: {"Content-Type":"application/json"} };
+  if (body !== undefined) opts.body = JSON.stringify(body);
+  const r = await fetch(path, opts);
+  const data = await r.json();
+  if (!r.ok) { toast(data.error || "Error"); return null; }
+  return data;
+}
+
+// ────────────────────────────────────────────
+//  Boot
+// ────────────────────────────────────────────
+async function boot() {
+  applyLang();
+
+  const snData = await api("GET", "/api/store-name");
+  if (snData && snData.storeName) {
+    document.getElementById("store-name-text").textContent = snData.storeName;
+    currentStoreName = snData.storeName;
+    document.title = snData.storeName + " POS";
+  }
+
+  const welcomed = localStorage.getItem("sari_welcomed");
+  if (!welcomed) {
+    document.getElementById("welcomeModal").classList.add("open");
+    document.getElementById("welcomeStoreName").focus();
+  }
+
+  [categories, products] = await Promise.all([
+    api("GET", "/api/categories"),
+    api("GET", "/api/products"),
+  ]);
+  renderProducts();
+  renderCart();
+}
+
+// ────────────────────────────────────────────
+//  Store Name
+// ────────────────────────────────────────────
+async function saveWelcomeStoreName() {
+  const name = document.getElementById("welcomeStoreName").value.trim();
+  if (!name) { toast(T("storeNameRequired")); return; }
+  const res = await api("PUT", "/api/store-name", { storeName: name });
+  if (!res) return;
+  document.getElementById("store-name-text").textContent = name;
+  currentStoreName = name;
+  document.title = name + " POS";
+  localStorage.setItem("sari_welcomed", "1");
+  closeModal("welcomeModal");
+  toast(T("storeReady", name));
+}
+
+function openEditStoreName() {
+  const current = document.getElementById("store-name-text").textContent;
+  const modal = document.getElementById("editStoreNameModal");
+  modal.querySelector("h3").textContent = T("renameStore");
+  modal.querySelector("label").textContent = T("storeNameLabel");
+  modal.querySelector(".btn-sec").textContent = T("cancel");
+  modal.querySelector(".btn-primary span").textContent = T("save");
+  document.getElementById("editStoreNameInput").value = current;
+  modal.classList.add("open");
+  document.getElementById("editStoreNameInput").focus();
+}
+
+async function saveEditStoreName() {
+  const name = document.getElementById("editStoreNameInput").value.trim();
+  if (!name) { toast(T("storeNameRequired")); return; }
+  const res = await api("PUT", "/api/store-name", { storeName: name });
+  if (!res) return;
+  document.getElementById("store-name-text").textContent = name;
+  currentStoreName = name;
+  document.title = name + " POS";
+  closeModal("editStoreNameModal");
+  toast(T("storeUpdated", name));
+}
+
+// ────────────────────────────────────────────
+//  View switching
+// ────────────────────────────────────────────
+function showView(v) {
+  ["pos","products","cats","sales"].forEach(x => {
+    document.getElementById("view-"+x).style.display = x === v ? "block" : "none";
+    document.getElementById("tab-"+x).classList.toggle("active", x === v);
+  });
+  if (v === "pos")      renderProducts();
+  if (v === "products") renderProdTable();
+  if (v === "cats")     renderCatTable();
+  if (v === "sales")    loadSales();
+}
+
+// ────────────────────────────────────────────
+//  POS — product grid
+// ────────────────────────────────────────────
+const fmt = n => "₱" + Number(n).toFixed(2);
+
+function getInitials(name) {
+  return name.split(" ").slice(0,2).map(w => w[0]).join("").toUpperCase();
+}
+
+// Generate a consistent color per product name
+function avatarColor(name) {
+  const colors = [
+    ["#D1FAE5","#065F46"],["#DBEAFE","#1E40AF"],["#FEE2E2","#991B1B"],
+    ["#FEF3C7","#92400E"],["#F3E8FF","#6B21A8"],["#CFFAFE","#0E7490"],
+    ["#FCE7F3","#9D174D"],["#ECFDF5","#065F46"],
+  ];
+  let h = 0;
+  for (let i=0; i<name.length; i++) h = (h*31 + name.charCodeAt(i)) & 0xFFFF;
+  return colors[h % colors.length];
+}
+
+function stockBadge(p) {
+  if (p.stock === 0)     return `<span class="stock-badge out-badge">${T("outBadge")}</span>`;
+  if (p.stock <= p.low)  return `<span class="stock-badge low-badge">${T("lowStock")}</span>`;
+  return "";
+}
+function stockTag(p) {
+  if (p.stock === 0)     return `<span class="stock-out">${T("outOfStock").replace("!","")}</span>`;
+  if (p.stock <= p.low)  return `<span class="stock-low">${T("lowStock")} (${p.stock})</span>`;
+  return `<span class="stock-ok">${p.stock}</span>`;
+}
+
+function renderCatTabs() {
+  const el = document.getElementById("catTabs");
+  const allLabel = currentLang === "fil" ? "Lahat" : "All";
+  el.innerHTML = [allLabel, ...categories.map(c => c.name)].map((c,i) => {
+    const match = i === 0 ? activeCat === "All" : c === activeCat;
+    return `<button class="cbt${match ? " active" : ""}" onclick="setActiveCat('${i===0?"All":c}')">${c}</button>`;
+  }).join("");
+}
+function setActiveCat(c) { activeCat = c; renderProducts(); }
+
+function renderProducts() {
+  renderCatTabs();
+  const q = searchQ.toLowerCase();
+  const list = products.filter(p => {
+    const cat = categories.find(c => c.id === p.catId);
+    return (activeCat === "All" || (cat && cat.name === activeCat)) && p.name.toLowerCase().includes(q);
+  });
+  const el = document.getElementById("productGrid");
+  if (!list.length) {
+    el.innerHTML = `<div class="empty-state"><i class="ti ti-package-off"></i><p>${T("noProductFound")}</p></div>`;
+    return;
+  }
+  el.innerHTML = list.map(p => {
+    const imgHtml = p.image
+      ? `<img class="pc-img" src="${p.image}" alt="${p.name}">`
+      : "";
+    return `
+    <div class="pc${p.stock === 0 ? " out" : p.stock <= p.low ? " low" : ""}"
+         onclick="${p.stock > 0 ? `addToCart(${p.id})` : `toast('${T("outOfStock")}')`}">
+      ${stockBadge(p)}
+      ${imgHtml}
+      <div class="pc-name">${p.name}</div>
+      <div class="pc-price">${fmt(p.price)}</div>
+      <div class="pc-stock">${T("stockLabel")} ${p.stock}</div>
+    </div>`;
+  }).join("");
+}
+
+// ────────────────────────────────────────────
+//  POS — cart
+// ────────────────────────────────────────────
+function addToCart(id) {
+  const p = products.find(x => x.id === id);
+  if (!p || p.stock === 0) return;
+  const ci = cart.find(x => x.id === id);
+  if (ci) {
+    if (ci.qty >= p.stock) { toast(currentLang==="fil"?"Kulang na ang stock!":"Not enough stock!"); return; }
+    ci.qty++;
+  } else {
+    cart.push({id, name: p.name, price: p.price, qty: 1});
+  }
+  renderCart();
+}
+function removeFromCart(id) { cart = cart.filter(x => x.id !== id); renderCart(); }
+function changeQty(id, d) {
+  const ci = cart.find(x => x.id === id);
+  if (!ci) return;
+  const p = products.find(x => x.id === id);
+  ci.qty += d;
+  if (ci.qty <= 0) cart = cart.filter(x => x.id !== id);
+  else if (p && ci.qty > p.stock) { ci.qty = p.stock; toast(currentLang==="fil"?"Kulang na ang stock!":"Not enough stock!"); }
+  renderCart();
+}
+function getTotal() { return cart.reduce((s, i) => s + i.price * i.qty, 0); }
+
+function renderCart() {
+  const el = document.getElementById("cartList");
+  const total = getTotal();
+  if (!cart.length) {
+    el.innerHTML = `<div class="cempty"><i class="ti ti-basket cempty-icon"></i><p>${T("cartEmpty")}</p></div>`;
+  } else {
+    el.innerHTML = cart.map(ci => {
+      const p = products.find(x => x.id === ci.id);
+      const dotContent = p && p.image
+        ? `<img src="${p.image}" style="width:32px;height:32px;border-radius:8px;object-fit:cover;">`
+        : `<span style="font-size:12px;font-weight:700;color:var(--green-dark)">${getInitials(ci.name)}</span>`;
+      return `
+      <div class="ci">
+        <div class="ci-dot" style="background:var(--green-light);overflow:hidden;display:flex;align-items:center;justify-content:center">${dotContent}</div>
+        <div class="ci-inf">
+          <div class="ci-nm">${ci.name}</div>
+          <div class="ci-pr">${fmt(ci.price)} ${T("each")}</div>
+        </div>
+        <div class="qrow">
+          <button class="qb" onclick="changeQty(${ci.id},-1)">−</button>
+          <span>${ci.qty}</span>
+          <button class="qb" onclick="changeQty(${ci.id},1)">+</button>
+        </div>
+        <div class="ci-tot">${fmt(ci.price * ci.qty)}</div>
+        <span class="ci-del" onclick="removeFromCart(${ci.id})"><i class="ti ti-x"></i></span>
+      </div>`;
+    }).join("");
+  }
+  document.getElementById("subtotal").textContent = fmt(total);
+  document.getElementById("total").textContent    = fmt(total);
+  const cnt = cart.reduce((s,i)=>s+i.qty,0);
+  document.getElementById("itemCount").textContent = cnt;
+  const qc = document.getElementById("quickCash");
+  qc.innerHTML = [20,50,100,200,500].filter(a => a >= total && total > 0).slice(0,4)
+    .map(a => `<button class="qcb" onclick="setCash(${a})">₱${a}</button>`).join("");
+  // Update labels
+  const sumRows = document.querySelectorAll(".sum-row span[data-lang],.sum-tot span[data-lang]");
+  document.querySelector(".sum-row span").textContent = T("subtotal");
+  document.querySelector(".sum-tot span").textContent = T("total");
+  document.querySelector(".tender label").textContent = T("cash");
+  document.querySelector(".chg span").textContent = T("change");
+  document.querySelector(".paybtn span").textContent = T("processPayment");
+  document.querySelector(".clrbtn span").textContent = T("clearCart");
+  updChg();
+}
+
+function setCash(a) { document.getElementById("cashInput").value = a; updChg(); }
+function updChg() {
+  const cash  = parseFloat(document.getElementById("cashInput").value) || 0;
+  const total = getTotal();
+  const change = cash - total;
+  const el = document.getElementById("changeAmt");
+  el.textContent = change >= 0 ? fmt(change) : "—";
+  el.style.color = change >= 0 ? "var(--green)" : "var(--red)";
+  document.getElementById("payBtn").disabled = !(cart.length > 0 && cash >= total);
+}
+function clearCart() { if (!cart.length) return; cart = []; document.getElementById("cashInput").value = ""; renderCart(); }
+
+// ────────────────────────────────────────────
+//  POS — checkout
+// ────────────────────────────────────────────
+async function processPayment() {
+  const cash  = parseFloat(document.getElementById("cashInput").value) || 0;
+  const total = getTotal();
+  if (cash < total) { toast(T("insufficientCash")); return; }
+
+  const result = await api("POST", "/api/checkout", { cart, cash });
+  if (!result) return;
+
+  products = await api("GET", "/api/products");
+
+  const r = result.receipt;
+  const storeName = currentStoreName;
+  const items = r.items.map(i =>
+    `<div class="rcpt-item"><span>${i.name} x${i.qty}</span><span>${fmt(i.subtotal)}</span></div>`
+  ).join("");
+
+  document.getElementById("rcptBox").innerHTML = `
+    <h3>🏪 ${storeName}</h3>
+    <p class="rcpt-sub">${r.date} • ${r.time}<br><span class="rcpt-or">${r.id}</span></p>
+    <div class="rcpt-items">${items}</div>
+    <div class="rcpt-row big"><span>${T("total")}</span><span>${fmt(r.total)}</span></div>
+    <div class="rcpt-row"><span>${T("cash")}</span><span>${fmt(r.cash)}</span></div>
+    <div class="rcpt-row rcpt-change"><span>${T("change")}</span><span>${fmt(r.change)}</span></div>
+    <p class="rcpt-footer">${T("rcptFooter")}</p>
+    <button class="rcpt-close" onclick="closeReceipt()">${T("rcptClose")}</button>`;
+  document.getElementById("rcptModal").classList.add("open");
+}
+
+function closeReceipt() {
+  document.getElementById("rcptModal").classList.remove("open");
+  cart = [];
+  document.getElementById("cashInput").value = "";
+  renderCart();
+  renderProducts();
+  toast(T("paidSuccess"));
+}
+
+// ────────────────────────────────────────────
+//  Products management
+// ────────────────────────────────────────────
+function renderProdTable() {
+  // Update header labels
+  const ths = document.querySelectorAll("#prodTable thead th");
+  const hKeys = ["name","category","price","stock","cost","actions"];
+  ths.forEach((th,i) => { if(hKeys[i]) th.textContent = T(hKeys[i]); });
+
+  document.querySelector("#view-products .mgmt-hdr span").textContent = T("products");
+  document.querySelector("#view-products .add-btn span").textContent = T("addProduct");
+
+  const catSel = document.getElementById("pCat");
+  catSel.innerHTML = categories.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+  const tb = document.getElementById("prodTbody");
+  tb.innerHTML = products.map(p => {
+    const cat = categories.find(c => c.id === p.catId);
+    return `<tr>
+      <td title="${p.name}" style="font-weight:600">${p.name}</td>
+      <td>${cat ? cat.name : "-"}</td>
+      <td style="font-weight:600;color:var(--green)">${fmt(p.price)}</td>
+      <td>${stockTag(p)}</td>
+      <td>${fmt(p.cost)}</td>
+      <td><div class="tbl-acts">
+        <button class="ea" onclick="openEditProd(${p.id})" title="${T('save')}"><i class="ti ti-edit"></i></button>
+        <button class="ea del" onclick="openDelProd(${p.id})" title="${T('delete')}"><i class="ti ti-trash"></i></button>
+      </div></td>
+    </tr>`;
+  }).join("");
+}
+
+function openProdModal() {
+  document.getElementById("editProdId").value = "";
+  ["pName","pPrice","pCost","pStock"].forEach(id => document.getElementById(id).value = "");
+  document.getElementById("pLow").value = "10";
+  document.getElementById("prodModalTitle").textContent = T("addProduct");
+  const catSel = document.getElementById("pCat");
+  catSel.innerHTML = categories.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+  resetImageUI();
+  // Update labels
+  updateProdModalLabels();
+  document.getElementById("prodModal").classList.add("open");
+}
+
+function updateProdModalLabels() {
+  const m = document.getElementById("prodModal");
+  const labels = m.querySelectorAll(".frow label");
+  const labelKeys = ["name","category","sellingPrice","costPrice","stock","lowStockAlert"];
+  labels.forEach((l,i) => { if(labelKeys[i]) l.textContent = T(labelKeys[i]); });
+  m.querySelector(".mbcancel").textContent = T("cancel");
+  m.querySelector(".mbsave").textContent   = T("save");
+}
+
+function openEditProd(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  const catSel = document.getElementById("pCat");
+  catSel.innerHTML = categories.map(c =>
+    `<option value="${c.id}"${c.id === p.catId ? " selected" : ""}>${c.name}</option>`
+  ).join("");
+  document.getElementById("editProdId").value = id;
+  document.getElementById("pName").value  = p.name;
+  document.getElementById("pPrice").value = p.price;
+  document.getElementById("pCost").value  = p.cost;
+  document.getElementById("pStock").value = p.stock;
+  document.getElementById("pLow").value   = p.low;
+  // Load existing image if any
+  if (p.image) {
+    setImagePreview(p.image);
+  } else {
+    resetImageUI();
+  }
+  document.getElementById("prodModalTitle").textContent = T("editProduct");
+  updateProdModalLabels();
+  document.getElementById("prodModal").classList.add("open");
+}
+
+async function saveProd() {
+  const id   = document.getElementById("editProdId").value;
+  const body = {
+    name:  document.getElementById("pName").value.trim(),
+    catId: parseInt(document.getElementById("pCat").value),
+    price: parseFloat(document.getElementById("pPrice").value),
+    cost:  parseFloat(document.getElementById("pCost").value) || 0,
+    stock: parseInt(document.getElementById("pStock").value),
+    low:   parseInt(document.getElementById("pLow").value) || 10,
+    emoji: "📦",
+    image: currentImageData || null,
+  };
+  if (!body.name || isNaN(body.price) || isNaN(body.stock)) { toast(T("fillFields")); return; }
+  let result;
+  if (id) {
+    result = await api("PUT", `/api/products/${id}`, body);
+    if (result) { products = products.map(p => p.id === parseInt(id) ? result : p); toast(T("prodUpdated")); }
+  } else {
+    result = await api("POST", "/api/products", body);
+    if (result) { products.push(result); toast(T("prodAdded")); }
+  }
+  if (result) { closeModal("prodModal"); renderProdTable(); }
+}
+
+function openDelProd(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  pendingDelProd = id;
+  const m = document.getElementById("delProdModal");
+  m.querySelector("h3").textContent = T("deleteProduct");
+  document.getElementById("delProdMsg").textContent = T("deleteProductMsg", p.name);
+  m.querySelector(".mbcancel").textContent = T("cancel");
+  m.querySelector(".mbdanger").textContent = T("delete");
+  m.classList.add("open");
+}
+async function confirmDelProd() {
+  const result = await api("DELETE", `/api/products/${pendingDelProd}`);
+  if (result) {
+    products = products.filter(x => x.id !== pendingDelProd);
+    cart     = cart.filter(x => x.id !== pendingDelProd);
+    pendingDelProd = null;
+    closeModal("delProdModal");
+    renderProdTable();
+    toast(T("prodDeleted"));
+  }
+}
+
+// ────────────────────────────────────────────
+//  Categories management
+// ────────────────────────────────────────────
+function renderCatTable() {
+  document.querySelector("#view-cats .mgmt-hdr span").textContent = T("categories");
+  document.querySelector("#view-cats .add-btn span").textContent = T("addCategory");
+  const ths = document.querySelectorAll("#catTable thead th");
+  const hKeys = ["name","products","actions"];
+  ths.forEach((th,i) => { if(hKeys[i]) th.textContent = T(hKeys[i]); });
+
+  const tb = document.getElementById("catTbody");
+  tb.innerHTML = categories.map(c => {
+    const cnt = products.filter(p => p.catId === c.id).length;
+    return `<tr>
+      <td style="font-weight:600">${c.name}</td>
+      <td>${cnt}</td>
+      <td><div class="tbl-acts">
+        <button class="ea"     onclick="openEditCat(${c.id})"><i class="ti ti-edit"></i></button>
+        <button class="ea del" onclick="openDelCat(${c.id})"><i class="ti ti-trash"></i></button>
+      </div></td>
+    </tr>`;
+  }).join("");
+}
+
+function updateCatModalLabels(isEdit) {
+  const m = document.getElementById("catModal");
+  m.querySelector(".mbcancel").textContent = T("cancel");
+  m.querySelector(".mbsave").textContent   = T("save");
+  m.querySelector("label").textContent     = T("name");
+}
+
+function openCatModal() {
+  document.getElementById("editCatId").value = "";
+  document.getElementById("cName").value  = "";
+  document.getElementById("catModalTitle").textContent = T("addCategory");
+  updateCatModalLabels(false);
+  document.getElementById("catModal").classList.add("open");
+}
+function openEditCat(id) {
+  const c = categories.find(x => x.id === id);
+  if (!c) return;
+  document.getElementById("editCatId").value = id;
+  document.getElementById("cName").value  = c.name;
+  document.getElementById("catModalTitle").textContent = T("editCategory");
+  updateCatModalLabels(true);
+  document.getElementById("catModal").classList.add("open");
+}
+async function saveCat() {
+  const id   = document.getElementById("editCatId").value;
+  const body = {
+    name:  document.getElementById("cName").value.trim(),
+    emoji: "📦",
+  };
+  if (!body.name) { toast(T("enterName")); return; }
+  let result;
+  if (id) {
+    result = await api("PUT", `/api/categories/${id}`, body);
+    if (result) { categories = categories.map(c => c.id === parseInt(id) ? result : c); toast(T("catUpdated")); }
+  } else {
+    result = await api("POST", "/api/categories", body);
+    if (result) { categories.push(result); toast(T("catAdded")); }
+  }
+  if (result) { closeModal("catModal"); renderCatTable(); }
+}
+function openDelCat(id) {
+  const c = categories.find(x => x.id === id);
+  if (!c) return;
+  pendingDelCat = id;
+  const cnt = products.filter(p => p.catId === id).length;
+  const m = document.getElementById("delCatModal");
+  m.querySelector("h3").textContent = T("deleteCategory");
+  document.getElementById("delCatMsg").textContent = T("deleteCatMsg", c.name, cnt);
+  m.querySelector(".mbcancel").textContent = T("cancel");
+  m.querySelector(".mbdanger").textContent = T("delete");
+  m.classList.add("open");
+}
+async function confirmDelCat() {
+  const result = await api("DELETE", `/api/categories/${pendingDelCat}`);
+  if (result) {
+    const removed = new Set(result.products_removed);
+    products   = products.filter(p => !removed.has(p.id));
+    categories = categories.filter(c => c.id !== pendingDelCat);
+    cart       = cart.filter(x => !removed.has(x.id));
+    pendingDelCat = null;
+    closeModal("delCatModal");
+    renderCatTable();
+    toast(T("catDeleted"));
+  }
+}
+
+// ────────────────────────────────────────────
+//  Sales view
+// ────────────────────────────────────────────
+async function loadSales() {
+  const data = await api("GET", "/api/sales");
+  if (!data) return;
+  salesCache = data;
+  const s = data.summary;
+  document.getElementById("statsGrid").innerHTML = `
+    <div class="stat-card"><div class="lbl">${T("transactions")}</div><div class="val">${s.totalTransactions}</div></div>
+    <div class="stat-card"><div class="lbl">${T("totalRevenue")}</div><div class="val" style="font-size:18px">${fmt(s.totalRevenue)}</div></div>
+    <div class="stat-card green"><div class="lbl">${T("totalProfit")}</div><div class="val" style="font-size:18px">${fmt(s.totalProfit)}</div></div>`;
+
+  const ths = document.querySelectorAll("#salesTable thead th");
+  const hKeys = ["products","sold","revenue","profit","cost"];
+  ths.forEach((th,i) => { if(hKeys[i]) th.textContent = T(hKeys[i]); });
+
+  document.querySelector("#view-sales .sales-view").querySelectorAll(".lbl").forEach(el => {});
+
+  const tb = document.getElementById("salesTbody");
+  tb.innerHTML = data.rows.map(r => `
+    <tr>
+      <td title="${r.name}" style="font-weight:600">${r.name}</td>
+      <td>${r.sold}</td>
+      <td style="font-weight:600">${fmt(r.revenue)}</td>
+      <td style="font-weight:600;color:${r.profit > 0 ? 'var(--green)' : 'var(--red)'}">${fmt(r.profit)}</td>
+      <td>${fmt(r.totalCost)}</td>
+    </tr>`).join("");
+}
+
+// ────────────────────────────────────────────
+//  Export
+// ────────────────────────────────────────────
+function openExport() {
+  const box = document.getElementById("exportMenu").querySelector(".export-box");
+  box.querySelector("h3").textContent = T("exportTitle");
+  box.querySelector("p").textContent  = T("exportDesc");
+  box.querySelector(".exp-cancel").textContent = T("cancel");
+  document.getElementById("exportMenu").classList.add("open");
+}
+
+async function getExportData() {
+  if (!salesCache) salesCache = await api("GET", "/api/sales");
+  return salesCache;
+}
+
+async function exportExcel() {
+  const data = await getExportData();
+  if (!data) return;
+  const storeName = currentStoreName;
+  const s = data.summary;
+  const wb = XLSX.utils.book_new();
+  const summaryData = [
+    [storeName + " — Sales Report"],
+    ["Generated:", new Date().toLocaleDateString("en-PH")],
+    [""],
+    ["Summary"],
+    ["Total Transactions",  s.totalTransactions],
+    ["Total Units Sold",    s.totalUnitsSold],
+    ["Total Revenue (₱)",   s.totalRevenue],
+    ["Total Cost (₱)",      s.totalCost],
+    ["Total Profit (₱)",    s.totalProfit],
+  ];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summaryData), "Summary");
+  const rows = data.rows.map(r => ({
+    "Product": r.name, "Category": r.category,
+    "Unit Price (₱)": r.price, "Cost Price (₱)": r.cost,
+    "Units Sold": r.sold, "Total Revenue (₱)": r.revenue,
+    "Total Cost (₱)": r.totalCost, "Profit (₱)": r.profit,
+    "Remaining Stock": r.stock,
+  }));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), "Products");
+  XLSX.writeFile(wb, "SariSari_SalesReport.xlsx");
+  closeModal("exportMenu");
+  toast(T("excelDownloaded"));
+}
+
+async function exportCSV() {
+  const data = await getExportData();
+  if (!data) return;
+  const storeName = currentStoreName;
+  const s = data.summary;
+  const rows = data.rows.map(r => [
+    `"${r.name}"`, `"${r.category}"`, r.price, r.cost,
+    r.sold, r.revenue, r.totalCost, r.profit, r.stock,
+  ].join(","));
+  const headers = `"Product","Category","Unit Price (₱)","Cost Price (₱)","Units Sold","Total Revenue (₱)","Total Cost (₱)","Profit (₱)","Remaining Stock"`;
+  const csv = [
+    `"${storeName} — Sales Report"`,
+    `"Generated:","${new Date().toLocaleDateString("en-PH")}"`,
+    `""`,
+    `"Total Transactions","${s.totalTransactions}"`,
+    `"Total Units Sold","${s.totalUnitsSold}"`,
+    `"Total Revenue","₱${s.totalRevenue.toFixed(2)}"`,
+    `"Total Cost","₱${s.totalCost.toFixed(2)}"`,
+    `"Total Profit","₱${s.totalProfit.toFixed(2)}"`,
+    `""`, headers, ...rows,
+  ].join("\n");
+  const blob = new Blob([csv], {type:"text/csv"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "SariSari_SalesReport.csv";
+  a.click();
+  closeModal("exportMenu");
+  toast(T("csvDownloaded"));
+}
+
+// ────────────────────────────────────────────
+//  Image upload & camera
+// ────────────────────────────────────────────
+let currentImageData = null;
+let cameraStream = null;
+
+function resetImageUI() {
+  currentImageData = null;
+  document.getElementById("pImageFile").value = "";
+  document.getElementById("imgPreviewWrap").style.display = "none";
+  document.getElementById("imgPreview").src = "";
+  document.getElementById("imgUploadArea").style.display = "block";
+}
+
+function setImagePreview(dataUrl) {
+  currentImageData = dataUrl;
+  document.getElementById("imgPreview").src = dataUrl;
+  document.getElementById("imgPreviewWrap").style.display = "block";
+  document.getElementById("imgUploadArea").style.display = "none";
+}
+
+function removeImage() {
+  resetImageUI();
+}
+
+function handleImageFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    // Resize/compress before storing
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      const MAX = 300;
+      let w = img.width, h = img.height;
+      if (w > h) { if (w > MAX) { h = h * MAX / w; w = MAX; } }
+      else       { if (h > MAX) { w = w * MAX / h; h = MAX; } }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+      setImagePreview(canvas.toDataURL("image/jpeg", 0.82));
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+async function openCamera() {
+  try {
+    cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+    document.getElementById("camVideo").srcObject = cameraStream;
+    document.getElementById("cameraModal").classList.add("open");
+  } catch(e) {
+    toast("Camera not available on this device/browser");
+  }
+}
+
+function capturePhoto() {
+  const video = document.getElementById("camVideo");
+  const canvas = document.getElementById("camCanvas");
+  const MAX = 300;
+  let w = video.videoWidth, h = video.videoHeight;
+  if (w > h) { if (w > MAX) { h = h * MAX / w; w = MAX; } }
+  else       { if (h > MAX) { w = w * MAX / h; h = MAX; } }
+  canvas.width = w; canvas.height = h;
+  canvas.getContext("2d").drawImage(video, 0, 0, w, h);
+  setImagePreview(canvas.toDataURL("image/jpeg", 0.82));
+  closeCamera();
+}
+
+function closeCamera() {
+  if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
+  document.getElementById("cameraModal").classList.remove("open");
+}
+
+// ────────────────────────────────────────────
+//  Utilities
+// ────────────────────────────────────────────
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2500);
+}
+
+// ────────────────────────────────────────────
+//  Init
+// ────────────────────────────────────────────
+document.getElementById("searchInput").addEventListener("input", function() {
+  searchQ = this.value;
+  renderProducts();
+});
+
+document.getElementById("welcomeStoreName").addEventListener("keydown", e => {
+  if (e.key === "Enter") saveWelcomeStoreName();
+});
+document.getElementById("editStoreNameInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") saveEditStoreName();
+});
+
+boot();
+</script>
+</body>
+</html>
